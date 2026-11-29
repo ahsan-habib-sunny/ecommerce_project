@@ -1,0 +1,3 @@
+Reconstructed learning dataset for a fresh run. Use a separate development target and landing path if keeping your current tables.
+Load initial_load first, then future_load_01 through future_load_07 in numerical order. Folder names identify the intended landing subfolder. All supplied order files use the header shown in orders_initial.csv, including order_version. Compare that header with your Bronze loader before importing.
+Amounts are quantity times catalogue price. Day 2 corrects order 1001. Day 3 delivers a previously unseen order dated 9 November. Expected final state: 10 Bronze order rows, 9 current Silver orders, 3 customers, 2 products.

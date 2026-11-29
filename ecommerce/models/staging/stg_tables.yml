@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Order records with typed quantities, amounts and dates."
+    columns:
+      - name: amount
+        description: "Total charged for the order, in GBP."
+        data_tests: 
+          - not_null
+      - name: order_version
+        description: "Source revision of the order. Original deliveries use version 1."
+        data_tests:
+          - not_null
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+
+  - name: stg_products
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+      - name: price
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_tests:
+          - not_null

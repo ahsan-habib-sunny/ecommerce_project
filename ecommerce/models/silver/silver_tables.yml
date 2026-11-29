@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: orders
+    description: "one row per order, containing its latest accepted version"
+    columns:
+      - name: order_id
+        description: "identifies the orders"
+        data_tests:
+          - not_null
+          - unique
+        
+      - name: customer_id
+        description: "identifies the customers who placed the order"
+        data_tests: 
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('customers')
+                field: customer_id
+                
+      - name: product_id
+        description: "Identifies the product purchased on the order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('products')
+                field: product_id
+
+  - name: customers
+    description: One row per customer in the initial customer snapshot.
+    columns:
+      - name: customer_id
+        description: "one row per customer"
+        data_tests:
+          - not_null
+          - unique
+  - name: products
+    description: "One row per product, showing its latest catalogue price."
+    columns:
+      - name: product_id
+        description: "Identifies the product referenced by orders.product_id."
+        data_tests: 
+          - not_null
+          - unique
+      - name: price
+        description: "Current catalogue price per unit."

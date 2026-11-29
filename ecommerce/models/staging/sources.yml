@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: ecommerce_dev
+    schema: bronze
+    tables:
+      - name: orders_raw
+        description: "Raw orders loaded from CSV files, including the source filename and ingestion time."
+      - name: customers_raw
+        description: Customer records loaded from CSV files in the landing volume.
+      - name: products_raw
+        description: Product catalogue records loaded from CSV.
+      - name: order_delete_events_raw
+        description: Delete events delivered by the orders source.
+  
+  - name: ops
+    database: ecommerce_dev
+    schema: ops
+    tables:
+      - name: orders_processed_files
