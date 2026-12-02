@@ -1,10 +1,10 @@
 COPY INTO ecommerce_dev.bronze.orders_raw (
-    order_id, customer_id, product_id, quantity, amount,
+    id, customer_id, product_id, quantity, amount,
     order_date, source_file, ingested_at, order_version
 )
 FROM (
     SELECT
-        CAST(id AS BIGINT) as order_id,
+        CAST(id AS BIGINT),
         CAST(customer_id AS BIGINT),
         CAST(product_id AS BIGINT),
         CAST(quantity AS INT),
@@ -19,12 +19,12 @@ FILEFORMAT = CSV
 FORMAT_OPTIONS ('header' = 'true');
 
 COPY INTO ecommerce_dev.bronze.orders_raw (
-    order_id, customer_id, product_id, quantity, amount,
+    id, customer_id, product_id, quantity, amount,
     order_date, source_file, ingested_at, order_version
 )
 FROM (
     SELECT
-        CAST(id AS BIGINT) as order_id,
+        CAST(id AS BIGINT),
         CAST(customer_id AS BIGINT),
         CAST(product_id AS BIGINT),
         CAST(quantity AS INT),
