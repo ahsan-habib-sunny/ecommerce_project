@@ -19,3 +19,4 @@ sources:
     schema: ops
     tables:
       - name: orders_processed_files
+      - name: order_run_files

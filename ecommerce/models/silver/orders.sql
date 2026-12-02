@@ -1,8 +1,20 @@
+{% set apply_order_deletes %}
+    delete from {{ this }} as existing
+    where exists (
+        select 1
+        from {{ source('bronze', 'order_delete_events_raw') }} as deleted
+        where try_cast(deleted.order_id as bigint) = existing.order_id
+          and upper(trim(deleted.operation)) = 'DELETE'
+          and try_cast(deleted.order_version as bigint) >= existing.order_version
+    )
+{% endset %}
+
 {{ config(
     materialized = 'incremental',
     incremental_strategy = 'merge',
     unique_key = 'order_id',
-    file_format = 'delta'
+    file_format = 'delta',
+    post_hook = apply_order_deletes
 ) }}
 
 with latest_orders as (
@@ -19,12 +31,22 @@ with latest_orders as (
         order_version
     from {{ ref('stg_orders') }} as staged
 
+    -- depends_on: {{ source('ops', 'order_run_files') }}
     {% if is_incremental() %}
     where not exists (
         select 1
         from {{ source('ops', 'orders_processed_files') }} as processed
         where processed.source_file = staged.source_file
     )
+
+        {% if var('job_run_id', none) is not none %}
+    and exists (
+        select 1
+        from {{ source('ops', 'order_run_files') }} as captured
+        where captured.run_id = {{ var('job_run_id') | int }}
+          and captured.source_file = staged.source_file
+    )
+        {% endif %}
     {% endif %}
 
     qualify row_number() over (
