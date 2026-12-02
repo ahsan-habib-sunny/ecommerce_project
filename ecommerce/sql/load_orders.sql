@@ -24,7 +24,7 @@ COPY INTO ecommerce_dev.bronze.orders_raw (
 )
 FROM (
     SELECT
-        CAST(order_id AS BIGINT),
+        CAST(id AS BIGINT) as order_id,
         CAST(customer_id AS BIGINT),
         CAST(product_id AS BIGINT),
         CAST(quantity AS INT),
