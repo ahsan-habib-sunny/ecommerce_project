@@ -2,10 +2,10 @@
     delete from {{ this }} as existing
     where exists (
         select 1
-        from {{ source('bronze', 'order_delete_events_raw') }} as deleted
-        where try_cast(deleted.order_id as bigint) = existing.order_id
-          and upper(trim(deleted.operation)) = 'DELETE'
-          and try_cast(deleted.order_version as bigint) >= existing.order_version
+        from ecommerce_dev.bronze.order_delete_events_raw as delete_event
+        where try_cast(delete_event.order_id as bigint) = existing.order_id
+          and upper(trim(delete_event.operation)) = 'DELETE'
+          and try_cast(delete_event.order_version as bigint) >= existing.order_version
     )
 {% endset %}
 
@@ -65,10 +65,10 @@ left join {{ this }} as existing
 
 where not exists (
     select 1
-    from {{ source('bronze', 'order_delete_events_raw') }} as deleted
-    where try_cast(deleted.order_id as bigint) = incoming.order_id
-      and upper(trim(deleted.operation)) = 'DELETE'
-      and try_cast(deleted.order_version as bigint) >= incoming.order_version
+    from ecommerce_dev.bronze.order_delete_events_raw as delete_event
+    where try_cast(delete_event.order_id as bigint) = incoming.order_id
+      and upper(trim(delete_event.operation)) = 'DELETE'
+      and try_cast(delete_event.order_version as bigint) >= incoming.order_version
 )
 
 {% if is_incremental() %}
