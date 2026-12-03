@@ -20,3 +20,4 @@ sources:
     tables:
       - name: orders_processed_files
       - name: order_run_files
+      - name: order_run_audit
