@@ -1,0 +1,66 @@
+name: dbt pull request check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-dbt:
+    runs-on: ubuntu-latest
+    env:
+      DBT_SUBDIR: ecommerce
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt
+        run: python -m pip install "dbt-core==1.12.7" "dbt-databricks==1.13.1"
+
+      - name: Parse and list affected models
+        run: |
+          export DBT_PROFILES_DIR="$RUNNER_TEMP/dbt-profile"
+          mkdir -p "$DBT_PROFILES_DIR"
+          cat > "$DBT_PROFILES_DIR/profiles.yml" <<'YAML'
+          ecommerce:
+            target: ci
+            outputs:
+              ci:
+                type: databricks
+                host: example.invalid
+                http_path: /sql/1.0/warehouses/placeholder
+                token: placeholder
+                catalog: ecommerce_dev
+                schema: silver
+                threads: 1
+          YAML
+
+          install_dbt_packages() {
+            if [[ -f packages.yml || -f dependencies.yml ]]; then
+              dbt deps --profile ecommerce
+            fi
+          }
+
+          git worktree add --detach "$RUNNER_TEMP/dbt-base" "$BASE_SHA"
+
+          (
+            cd "$RUNNER_TEMP/dbt-base/$DBT_SUBDIR"
+            install_dbt_packages
+            dbt parse --profile ecommerce --target-path "$RUNNER_TEMP/dbt-baseline"
+          )
+
+          cd "$GITHUB_WORKSPACE/$DBT_SUBDIR"
+          install_dbt_packages
+          dbt parse --profile ecommerce
+          dbt ls --profile ecommerce --select "state:modified+" \
+            --state "$RUNNER_TEMP/dbt-baseline" --resource-type model
