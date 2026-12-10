@@ -37,3 +37,27 @@ models:
               arguments:
                 to: ref('dim_products')
                 field: product_id
+  
+  - name: orders_contract_lab
+    latest_version: 1
+    config:
+      schema: gold
+      contract:
+        enforced: true
+
+    versions:
+      - v: 1
+        defined_in: orders_contract_lab
+        config:
+          alias: orders_contract_lab
+        columns:
+          - name: order_id
+            data_type: string
+          - name: order_date
+            data_type: date
+      - v: 2
+        columns:
+          - name: order_id
+            data_type: string
+          - name: sales_date
+            data_type: date

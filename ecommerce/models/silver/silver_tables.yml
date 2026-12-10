@@ -46,3 +46,15 @@ models:
           - unique
       - name: price
         description: "Current catalogue price per unit."
+
+unit_tests:
+  - name: latest_order_version_wins
+    model: orders_dedup_lab
+    given:
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: "1001", order_version: 2, amount: 50.00, ingested_at: "2026-12-01 08:00:00", source_file: "day_1.csv"}
+          - {order_id: "1001", order_version: 1, amount: 40.00, ingested_at: "2026-12-02 08:00:00", source_file: "day_2.csv"}
+    expect:
+      rows:
+        - {order_id: "1001", order_version: 2, amount: 50.00}
